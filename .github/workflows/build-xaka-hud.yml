@@ -1,0 +1,30 @@
+name: Build XakaHUD
+
+on:
+  push:
+    paths:
+      - 'XakaHUD/**'
+      - '.github/workflows/build-xaka-hud.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: XakaHUD/pom.xml
+      - name: Build plugin
+        run: mvn -B -f XakaHUD/pom.xml package
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: XakaHUD
+          path: XakaHUD/target/XakaHUD-1.0.0.jar
+          if-no-files-found: error
