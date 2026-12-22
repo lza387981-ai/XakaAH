@@ -1,0 +1,8 @@
+# Region size is 10x10 horizontally and spans the full world height.
+emerald:
+  durability: 15
+diamond:
+  durability: 10
+tnt-hit-radius: 5.0
+messages:
+  prefix: "&8[&aXakaRegions&8] "
