@@ -11,10 +11,14 @@ commands:
     description: Выдать XakaCoins игроку (администратор)
     usage: /mpay <ник> <сумма>
     permission: xakacoins.admin
+  unpay:
+    description: Снять XakaCoins с игрока (администратор)
+    usage: /unpay <ник> <сумма>
+    permission: xakacoins.admin
   balance:
     aliases: [bal, money]
     description: Показать баланс XakaCoins
 permissions:
   xakacoins.admin:
-    description: Разрешает выдавать XakaCoins через /mpay
+    description: Разрешает выдавать и снимать XakaCoins через /mpay и /unpay
     default: op
