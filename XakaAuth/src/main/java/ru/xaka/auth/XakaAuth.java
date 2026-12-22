@@ -171,6 +171,9 @@ public final class XakaAuth extends JavaPlugin implements Listener, CommandExecu
     @EventHandler(priority = EventPriority.HIGHEST) public void onInventoryDrag(InventoryDragEvent e) { if (e.getWhoClicked() instanceof Player p && isLocked(p)) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void onDrop(PlayerDropItemEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void onSwap(PlayerSwapHandItemsEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.HIGHEST) public void onHeld(PlayerItemHeldEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.HIGHEST) public void onSneak(PlayerToggleSneakEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.HIGHEST) public void onSprint(PlayerToggleSprintEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void onBreak(BlockBreakEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void onPlace(BlockPlaceEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void onDamage(EntityDamageEvent e) { if (e.getEntity() instanceof Player p && isLocked(p)) e.setCancelled(true); }
