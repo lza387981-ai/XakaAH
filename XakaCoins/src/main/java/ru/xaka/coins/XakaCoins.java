@@ -192,7 +192,7 @@ public final class XakaCoins extends JavaPlugin implements Listener, CommandExec
     }
     private boolean debitOnly(OfflinePlayer p, long amount) {
         if (p == null || amount < 1 || amount > MAX_AMOUNT) return false;
-        synchronized (this) {
+        synchronized (XakaCoins.this) {
             try {
                 db.setAutoCommit(false);
                 ensureAccount(p.getUniqueId(), Objects.toString(p.getName(),"player"));
