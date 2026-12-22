@@ -1,0 +1,13 @@
+name: XakaTNT
+version: 1.0.0
+main: ru.xaka.tnt.XakaTNT
+api-version: '1.21'
+description: Custom XakaWorld TNT that can break obsidian
+commands:
+  mtnt:
+    description: Open the custom TNT menu
+    usage: /mtnt
+permissions:
+  xakatnt.moderator:
+    description: Allows access to the custom TNT menu
+    default: op
