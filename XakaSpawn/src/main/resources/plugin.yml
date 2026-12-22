@@ -1,0 +1,24 @@
+name: XakaSpawn
+version: 1.0.0
+main: ru.xaka.spawn.XakaSpawn
+api-version: '1.21'
+description: XakaWorld spawn, void spawn world and random teleport
+commands:
+  spawn:
+    description: Телепортация на спавн XakaWorld
+    usage: /spawn
+  crtspawn:
+    description: Установить спавн XakaWorld
+    usage: /crtspawn
+    permission: xakaspawn.setspawn
+  rtp:
+    description: Случайная телепортация
+    usage: /rtp
+  spawnworld:
+    description: Перейти в пустой мир для постройки спавна
+    usage: /spawnworld
+    permission: xakaspawn.setspawn
+permissions:
+  xakaspawn.setspawn:
+    description: Установка спавна и доступ к миру строительства
+    default: op
