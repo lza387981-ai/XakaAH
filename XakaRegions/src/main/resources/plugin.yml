@@ -1,0 +1,13 @@
+name: XakaRegions
+version: 1.0.0
+main: ru.xaka.regions.XakaRegions
+api-version: '1.21'
+description: Emerald and diamond block land protection for XakaWorld
+commands:
+  ps:
+    description: Manage your protected region
+    usage: /ps <add|remove|info> [player]
+permissions:
+  xakaregions.admin:
+    description: Manage all XakaRegions
+    default: op
