@@ -1,0 +1,26 @@
+spawn:
+  world: ""
+  x: 0.5
+  y: 100.0
+  z: 0.5
+  yaw: 0.0
+  pitch: 0.0
+spawn-world:
+  name: XakaSpawn
+rtp:
+  # Размер квадратной области: 1000x1000 блоков вокруг точки спавна основного мира.
+  area-size: 1000
+  attempts: 40
+  min-distance-from-spawn: 100
+  cooldown-seconds: 30
+  worlds-blacklist:
+    - XakaSpawn
+messages:
+  prefix: "&8[&dXakaWorld&8] "
+  spawn-not-set: "&cСпавн ещё не установлен."
+  spawn-set: "&aСпавн успешно установлен!"
+  rtp-search: "&eИщем безопасное место для телепортации..."
+  rtp-success: "&aТы телепортирован на случайную территорию!"
+  rtp-failed: "&cНе удалось найти безопасное место. Попробуй ещё раз."
+  rtp-cooldown: "&cПодожди ещё %seconds% сек. перед следующим RTP."
+  spawn-world-ready: "&aПустой мир готов! Построй здесь спавн и введи /crtspawn."
