@@ -265,10 +265,41 @@ public final class XakaAH extends JavaPlugin implements Listener, CommandExecuto
                 } catch (Exception ex) { getLogger().warning("Pending item read failed: " + ex.getMessage()); }
             }
             for (var entry : pending) {
-                Map<Integer, ItemStack> overflow = p.getInventory().addItem(entry.getValue());
-                if (overflow.isEmpty()) {
-                    synchronized (db) { try (PreparedStatement ps = db.prepareStatement("DELETE FROM pending_items WHERE id=?")) { ps.setLong(1,entry.getKey()); ps.executeUpdate(); } catch (SQLException ignored) {} }
-                } else break;
+                Map<Integer, ItemStack> overflow = p.getInventory().addItem(entry.getValue().clone());
+                synchronized (db) {
+                    try {
+                        db.setAutoCommit(false);
+                        if (overflow.isEmpty()) {
+                            try (PreparedStatement ps = db.prepareStatement("DELETE FROM pending_items WHERE id=?")) {
+                                ps.setLong(1, entry.getKey());
+                                ps.executeUpdate();
+                            }
+                        } else {
+                            Iterator<ItemStack> remaining = overflow.values().iterator();
+                            ItemStack first = remaining.next();
+                            try (PreparedStatement ps = db.prepareStatement("UPDATE pending_items SET item=? WHERE id=?")) {
+                                ps.setString(1, encode(first));
+                                ps.setLong(2, entry.getKey());
+                                ps.executeUpdate();
+                            }
+                            while (remaining.hasNext()) {
+                                try (PreparedStatement ps = db.prepareStatement("INSERT INTO pending_items(owner,item) VALUES(?,?)")) {
+                                    ps.setString(1, p.getUniqueId().toString());
+                                    ps.setString(2, encode(remaining.next()));
+                                    ps.executeUpdate();
+                                }
+                            }
+                        }
+                        db.commit();
+                    } catch (Exception ex) {
+                        try { db.rollback(); } catch (SQLException ignored) {}
+                        getLogger().severe("Could not update pending delivery for " + p.getName() + ": " + ex.getMessage());
+                        break;
+                    } finally {
+                        try { db.setAutoCommit(true); } catch (SQLException ignored) {}
+                    }
+                }
+                if (!overflow.isEmpty()) break;
             }
         }, 20L);
     }
