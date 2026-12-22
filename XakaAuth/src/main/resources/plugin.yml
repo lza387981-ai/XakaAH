@@ -1,0 +1,22 @@
+name: XakaAuth
+version: 1.0.0
+main: ru.xaka.auth.XakaAuth
+api-version: '1.21'
+author: Xaka
+description: Password registration and login protection
+commands:
+  reg:
+    description: Register with a password
+    usage: /reg <password> <password>
+  login:
+    description: Login with your password
+    usage: /login <password>
+    aliases: [l]
+  regspawn:
+    description: Set authentication spawn
+    usage: /regspawn
+    permission: xakaauth.admin
+permissions:
+  xakaauth.admin:
+    description: Manage authentication spawn
+    default: op
