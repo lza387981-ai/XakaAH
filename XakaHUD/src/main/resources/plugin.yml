@@ -1,0 +1,6 @@
+name: XakaHUD
+version: 1.0.0
+main: ru.xaka.hud.XakaHUD
+api-version: '1.21'
+softdepend: [Vault, XakaCoins]
+description: Compact XakaWorld player sidebar HUD
