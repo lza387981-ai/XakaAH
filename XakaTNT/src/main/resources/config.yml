@@ -1,0 +1,14 @@
+# How many custom TNT items moderators receive per click in the menu
+give-amount: 16
+
+# Fuse time in ticks (60 = 3 seconds)
+fuse-ticks: 60
+
+# Radius in blocks in which obsidian and crying obsidian can be destroyed
+obsidian-break-radius: 4.0
+
+# Explosion block drop chance
+block-drop-chance: 1.0
+
+menu-title: "&8XakaWorld &d| &fКастомное ТНТ"
+tnt-name: "&d&lXaka TNT"
