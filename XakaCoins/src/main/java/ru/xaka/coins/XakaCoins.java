@@ -166,6 +166,8 @@ public final class XakaCoins extends JavaPlugin implements Listener, CommandExec
 
     // Vault economy bridge: integer-only coins, same SQLite ledger as /pay and /mpay.
     private final class VaultProvider implements Economy {
+    @Override public boolean isEnabled() { return XakaCoins.this.isEnabled(); }
+    @Override public String getName() { return "XakaCoins"; }
     private UUID id(OfflinePlayer p) { return p.getUniqueId(); }
     @Override public boolean hasBankSupport() { return false; }
     @Override public int fractionalDigits() { return 0; }
