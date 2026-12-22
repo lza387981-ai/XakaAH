@@ -106,7 +106,6 @@ public final class XakaAuth extends JavaPlugin implements Listener, CommandExecu
                 session.attempts++;
                 player.sendMessage("§cНеверный пароль. Осталось попыток: " + Math.max(0, MAX_ATTEMPTS - session.attempts));
                 if (session.attempts >= MAX_ATTEMPTS) {
-                    sessions.remove(player.getUniqueId());
                     player.kickPlayer("§cДве неверные попытки входа.");
                 }
                 return true;
@@ -132,7 +131,7 @@ public final class XakaAuth extends JavaPlugin implements Listener, CommandExecu
         player.sendMessage("§6Добро пожаловать! " + (passwordHashes.containsKey(player.getUniqueId())
                 ? "Введите §e/login <пароль>" : "Зарегистрируйтесь: §e/reg <пароль> <пароль>"));
         session.timeoutTask = Bukkit.getScheduler().runTaskLater(this, () -> {
-            if (sessions.remove(player.getUniqueId()) != null && player.isOnline())
+            if (sessions.containsKey(player.getUniqueId()) && player.isOnline())
                 player.kickPlayer("§cВремя на авторизацию истекло (1 минута).");
         }, 20L * TIMEOUT_SECONDS);
     }
@@ -167,6 +166,7 @@ public final class XakaAuth extends JavaPlugin implements Listener, CommandExecu
     @EventHandler(priority = EventPriority.HIGHEST) public void onInteract(PlayerInteractEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void onInteractEntity(PlayerInteractEntityEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void onInteractAt(PlayerInteractAtEntityEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.HIGHEST) public void onInventoryOpen(InventoryOpenEvent e) { if (e.getPlayer() instanceof Player p && isLocked(p)) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void onInventory(InventoryClickEvent e) { if (e.getWhoClicked() instanceof Player p && isLocked(p)) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void onInventoryDrag(InventoryDragEvent e) { if (e.getWhoClicked() instanceof Player p && isLocked(p)) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void onDrop(PlayerDropItemEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
