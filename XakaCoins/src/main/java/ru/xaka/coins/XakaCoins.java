@@ -188,8 +188,29 @@ public final class XakaCoins extends JavaPlugin implements Listener, Economy, Co
         double bal = p == null ? 0 : getBalance(p);
         return new EconomyResponse(amount, bal, success ? EconomyResponse.ResponseType.SUCCESS : EconomyResponse.ResponseType.FAILURE, success ? null : "Insufficient funds, invalid amount, or database error");
     }
+    private boolean debitOnly(OfflinePlayer p, long amount) {
+        if (p == null || amount < 1 || amount > MAX_AMOUNT) return false;
+        synchronized (this) {
+            try {
+                db.setAutoCommit(false);
+                ensureAccount(p.getUniqueId(), Objects.toString(p.getName(),"player"));
+                try (PreparedStatement ps = db.prepareStatement("UPDATE accounts SET balance=balance-? WHERE uuid=? AND balance>=?")) {
+                    ps.setLong(1, amount); ps.setString(2, p.getUniqueId().toString()); ps.setLong(3, amount);
+                    if (ps.executeUpdate() != 1) { db.rollback(); return false; }
+                }
+                try (PreparedStatement ps = db.prepareStatement("INSERT INTO transactions(id,sender,receiver,amount,kind,created_at) VALUES(?,?,?,?,'VAULT_WITHDRAW',?)")) {
+                    ps.setString(1, UUID.randomUUID().toString()); ps.setString(2, p.getUniqueId().toString());
+                    ps.setString(3, SYSTEM_UUID.toString()); ps.setLong(4, amount); ps.setLong(5, System.currentTimeMillis()); ps.executeUpdate();
+                }
+                db.commit(); return true;
+            } catch (Exception e) {
+                try { db.rollback(); } catch (SQLException ignored) {}
+                getLogger().warning("Vault withdrawal failed: " + e.getMessage()); return false;
+            } finally { try { db.setAutoCommit(true); } catch (SQLException ignored) {} }
+        }
+    }
     @Override public EconomyResponse withdrawPlayer(OfflinePlayer p, double amount) {
-        boolean ok = p != null && validAmount(amount) && transfer(p.getUniqueId(), Objects.toString(p.getName(),"player"), SYSTEM_UUID, "XakaCoins-System", (long)amount, "VAULT_WITHDRAW");
+        boolean ok = p != null && validAmount(amount) && debitOnly(p, (long)amount);
         return response(amount, p, ok);
     }
     @Override public EconomyResponse withdrawPlayer(String name, double amount) { return withdrawPlayer(Bukkit.getOfflinePlayer(name), amount); }
