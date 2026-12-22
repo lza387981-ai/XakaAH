@@ -14,6 +14,8 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.io.BukkitObjectInputStream;
+import org.bukkit.util.io.BukkitObjectOutputStream;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -144,8 +146,8 @@ public final class XakaAH extends JavaPlugin implements Listener, CommandExecuto
             inv.setItem(i, display);
         }
         if (all.isEmpty()) inv.setItem(22, named(Material.BARRIER, mine ? "&7У тебя пока нет товаров" : "&7Аукцион пока пуст"));
-        menus.put(p.getUniqueId(), new MenuState(mine, page));
         p.openInventory(inv);
+        menus.put(p.getUniqueId(), new MenuState(mine, page));
     }
 
     private List<Listing> loadListings(UUID owner) {
