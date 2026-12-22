@@ -42,6 +42,7 @@ public final class XakaCoins extends JavaPlugin implements Listener, CommandExec
         getServer().getServicesManager().register(Economy.class, vaultProvider, this, ServicePriority.Highest);
         Objects.requireNonNull(getCommand("pay")).setExecutor(this);
         Objects.requireNonNull(getCommand("mpay")).setExecutor(this);
+        Objects.requireNonNull(getCommand("unpay")).setExecutor(this);
         Objects.requireNonNull(getCommand("balance")).setExecutor(this);
         getLogger().info("XakaCoins enabled. SQLite storage + Vault economy provider ready.");
     }
@@ -124,6 +125,35 @@ public final class XakaCoins extends JavaPlugin implements Listener, CommandExec
         }
     }
 
+    private boolean unpay(UUID target, String name, long amount) {
+        if (amount < 1 || amount > MAX_AMOUNT) return false;
+        synchronized (this) {
+            try {
+                db.setAutoCommit(false);
+                ensureAccount(target, name);
+                try (PreparedStatement ps = db.prepareStatement("UPDATE accounts SET balance=balance-? WHERE uuid=? AND balance>=?")) {
+                    ps.setLong(1, amount); ps.setString(2, target.toString()); ps.setLong(3, amount);
+                    if (ps.executeUpdate() != 1) { db.rollback(); return false; }
+                }
+                try (PreparedStatement ps = db.prepareStatement("INSERT INTO transactions(id,sender,receiver,amount,kind,created_at) VALUES(?,?,?,?,?,?)")) {
+                    ps.setString(1, UUID.randomUUID().toString());
+                    ps.setString(2, target.toString());
+                    ps.setString(3, SYSTEM_UUID.toString());
+                    ps.setLong(4, amount);
+                    ps.setString(5, "ADMIN_UNPAY");
+                    ps.setLong(6, System.currentTimeMillis());
+                    ps.executeUpdate();
+                }
+                db.commit();
+                return true;
+            } catch (Exception e) {
+                try { db.rollback(); } catch (SQLException ignored) {}
+                getLogger().warning("Admin withdrawal failed: " + e.getMessage());
+                return false;
+            } finally { try { db.setAutoCommit(true); } catch (SQLException ignored) {} }
+        }
+    }
+
     private OfflinePlayer findPlayer(String name) {
         Player online = Bukkit.getPlayerExact(name);
         return online != null ? online : Bukkit.getOfflinePlayer(name);
@@ -145,6 +175,17 @@ public final class XakaCoins extends JavaPlugin implements Listener, CommandExec
         long amount;
         try { amount = Long.parseLong(args[1]); } catch (NumberFormatException e) { sender.sendMessage("§cСумма должна быть целым числом."); return true; }
         if (amount < 1 || amount > MAX_AMOUNT) { sender.sendMessage("§cСумма должна быть от 1 до " + MAX_AMOUNT + "."); return true; }
+
+        if (command.getName().equalsIgnoreCase("unpay")) {
+            if (!sender.hasPermission("xakacoins.admin")) { sender.sendMessage("§cНедостаточно прав."); return true; }
+            if (!unpay(target.getUniqueId(), target.getName(), amount)) {
+                sender.sendMessage("§cНе удалось забрать монеты: у игрока недостаточно средств или ошибка БД.");
+                return true;
+            }
+            sender.sendMessage("§aСнято §e" + amount + " §aXakaCoins с игрока §f" + target.getName() + "§a.");
+            if (target.isOnline()) target.getPlayer().sendMessage("§cАдминистратор снял с тебя §e" + amount + " §cXakaCoins.");
+            return true;
+        }
 
         if (command.getName().equalsIgnoreCase("mpay")) {
             if (!sender.hasPermission("xakacoins.admin")) { sender.sendMessage("§cНедостаточно прав."); return true; }
