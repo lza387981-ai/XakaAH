@@ -9,6 +9,7 @@ import org.bukkit.event.block.*;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.*;
+import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -177,6 +178,13 @@ public final class XakaAuth extends JavaPlugin implements Listener, CommandExecu
     @EventHandler(priority = EventPriority.HIGHEST) public void onBreak(BlockBreakEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void onPlace(BlockPlaceEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void onDamage(EntityDamageEvent e) { if (e.getEntity() instanceof Player p && isLocked(p)) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.HIGHEST) public void onAttack(EntityDamageByEntityEvent e) { if (e.getDamager() instanceof Player p && isLocked(p)) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.HIGHEST) public void onConsume(PlayerItemConsumeEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.HIGHEST) public void onFish(PlayerFishEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.HIGHEST) public void onVehicleEnter(VehicleEnterEvent e) { if (e.getEntered() instanceof Player p && isLocked(p)) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.HIGHEST) public void onRespawn(PlayerRespawnEvent e) {
+        if (isLocked(e.getPlayer()) && authSpawn != null && authSpawn.getWorld() != null) e.setRespawnLocation(authSpawn);
+    }
     @EventHandler(priority = EventPriority.HIGHEST) public void onPickup(EntityPickupItemEvent e) { if (e.getEntity() instanceof Player p && isLocked(p)) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void onCommand(PlayerCommandPreprocessEvent e) {
         if (!isLocked(e.getPlayer())) return;
@@ -184,6 +192,7 @@ public final class XakaAuth extends JavaPlugin implements Listener, CommandExecu
         if (!cmd.equals("/reg") && !cmd.equals("/login") && !cmd.equals("/l")) e.setCancelled(true);
     }
     @EventHandler(priority = EventPriority.HIGHEST) public void onChat(AsyncPlayerChatEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.HIGHEST) public void onPaperChat(AsyncChatEvent e) { if (isLocked(e.getPlayer())) e.setCancelled(true); }
 
     private boolean isLocked(Player p) { return sessions.containsKey(p.getUniqueId()); }
     private String hashPassword(String password) {
