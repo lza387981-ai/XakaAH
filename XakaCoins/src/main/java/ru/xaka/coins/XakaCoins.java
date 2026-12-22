@@ -15,8 +15,10 @@ import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 @SuppressWarnings("deprecation")
-public final class XakaCoins extends JavaPlugin implements Listener, Economy, CommandExecutor {
+public final class XakaCoins extends JavaPlugin implements Listener, CommandExecutor {
     private Connection db;
+    private final Economy vaultProvider = new VaultProvider();
+    private static final UUID SYSTEM_UUID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private static final long MAX_AMOUNT = 9_000_000_000_000_000L;
 
     @Override public void onEnable() {
@@ -37,7 +39,7 @@ public final class XakaCoins extends JavaPlugin implements Listener, Economy, Co
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        getServer().getServicesManager().register(Economy.class, this, this, ServicePriority.Highest);
+        getServer().getServicesManager().register(Economy.class, vaultProvider, this, ServicePriority.Highest);
         Objects.requireNonNull(getCommand("pay")).setExecutor(this);
         Objects.requireNonNull(getCommand("mpay")).setExecutor(this);
         Objects.requireNonNull(getCommand("balance")).setExecutor(this);
@@ -46,7 +48,7 @@ public final class XakaCoins extends JavaPlugin implements Listener, Economy, Co
 
     @Override public void onDisable() {
         if (db != null) {
-            getServer().getServicesManager().unregister(Economy.class, this);
+            getServer().getServicesManager().unregister(Economy.class, vaultProvider);
             synchronized (this) { try { db.close(); } catch (SQLException ignored) {} }
         }
     }
@@ -163,10 +165,8 @@ public final class XakaCoins extends JavaPlugin implements Listener, Economy, Co
     }
 
     // Vault economy bridge: integer-only coins, same SQLite ledger as /pay and /mpay.
+    private final class VaultProvider implements Economy {
     private UUID id(OfflinePlayer p) { return p.getUniqueId(); }
-    @Override public boolean isEnabled() { return isEnabled; }
-    private boolean isEnabled = true;
-    @Override public String getName() { return "XakaCoins"; }
     @Override public boolean hasBankSupport() { return false; }
     @Override public int fractionalDigits() { return 0; }
     @Override public String format(double amount) { return String.format(Locale.US, "%.0f XakaCoins", amount); }
@@ -224,7 +224,6 @@ public final class XakaCoins extends JavaPlugin implements Listener, Economy, Co
     @Override public EconomyResponse depositPlayer(OfflinePlayer p, String world, double amount) { return depositPlayer(p, amount); }
     @Override public EconomyResponse depositPlayer(String name, String world, double amount) { return depositPlayer(name, amount); }
 
-    private static final UUID SYSTEM_UUID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     @Override public EconomyResponse createBank(String name, String player) { return bankUnsupported(); }
     @Override public EconomyResponse createBank(String name, OfflinePlayer player) { return bankUnsupported(); }
     @Override public EconomyResponse deleteBank(String name) { return bankUnsupported(); }
@@ -242,4 +241,5 @@ public final class XakaCoins extends JavaPlugin implements Listener, Economy, Co
     @Override public boolean createPlayerAccount(String name) { return createPlayerAccount(Bukkit.getOfflinePlayer(name)); }
     @Override public boolean createPlayerAccount(OfflinePlayer p, String world) { return createPlayerAccount(p); }
     @Override public boolean createPlayerAccount(String name, String world) { return createPlayerAccount(name); }
+    }
 }
