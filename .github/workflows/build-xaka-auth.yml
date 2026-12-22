@@ -1,4 +1,4 @@
-name: Build XakaAuth
+name: Build XakaAuth (latest)
 on:
   push:
     paths:
