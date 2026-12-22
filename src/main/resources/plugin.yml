@@ -1,0 +1,15 @@
+name: XakaAH
+version: 1.0.0
+main: ru.xaka.ah.XakaAH
+api-version: '1.21'
+author: Xaka
+softdepend: [Vault]
+commands:
+  ah:
+    description: Открыть аукцион XakaAH
+    usage: /ah [sell <price>]
+    aliases: [auction]
+permissions:
+  xakaah.admin:
+    description: Администрирование XakaAH
+    default: op
